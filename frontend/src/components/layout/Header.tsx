@@ -18,7 +18,7 @@ import {
   Mail,
   MapPin
 } from "lucide-react"
-import { useCartStore } from "@/store/cartStore"
+import { useCartStore } from "@/store/cartStoreSimple"
 import { cn } from "@/lib/utils"
 import { SHOP_INFO, CATEGORIES } from "@/lib/constants"
 

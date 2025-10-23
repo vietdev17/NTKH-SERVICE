@@ -52,6 +52,11 @@ export interface SearchFilters {
   limit?: number
 }
 
+// SearchParams type for Next.js 13+ searchParams
+export type SearchParams = {
+  [key: string]: string | string[] | undefined
+}
+
 // Notification interface
 export interface Notification {
   _id: string

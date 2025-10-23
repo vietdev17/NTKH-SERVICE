@@ -1,16 +1,15 @@
 import { StateCreator } from "zustand"
+import { create } from "zustand"
 import { Product, ProductVariantValue } from "@/types"
 
-// Cart item interface
+// Cart item interface (simplified for demo)
 export interface CartItem {
   id: string
-  product: Product
-  quantity: number
-  variants: {
-    [key: string]: ProductVariantValue
-  }
+  name: string
+  slug: string
   price: number
-  totalPrice: number
+  image: string
+  quantity: number
   addedAt: Date
 }
 
@@ -78,7 +77,7 @@ export const createCartStore: StateCreator<CartSlice> = (set, get) => ({
       .map(v => v.value)
       .sort()
       .join("-")
-    const itemId = `${product._id}-${variantKey}`
+    const itemId = `${product.id}-${variantKey}`
 
     // Check if item already exists in cart
     const existingItemIndex = items.findIndex(item => item.id === itemId)
@@ -277,3 +276,43 @@ async function mockValidateCoupon(code: string): Promise<{ discount: number; typ
 
   return coupon
 }
+
+// Create and export the cart store hook
+export const useCartStore = create<CartSlice>()(
+  createCartStore(
+    (set, get) => ({
+      ...createCartStore(set, get),
+      // Add a simpler addItem function for basic usage
+      addItem: (item: { id: string; name: string; price: number; image: string; quantity: number; slug: string }, quantity?: number) => {
+        const cartItem: CartItem = {
+          id: item.id,
+          name: item.name,
+          slug: item.slug,
+          price: item.price,
+          image: item.image,
+          quantity: quantity || 1,
+          addedAt: new Date()
+        }
+
+        // Add item to cart (simplified implementation)
+        const { items } = get()
+        const existingItemIndex = items.findIndex(existingItem => existingItem.id === cartItem.id)
+
+        if (existingItemIndex >= 0) {
+          // Update existing item quantity
+          const updatedItems = [...items]
+          updatedItems[existingItemIndex].quantity += cartItem.quantity
+          updatedItems[existingItemIndex].totalPrice = updatedItems[existingItemIndex].price * updatedItems[existingItemIndex].quantity
+          set({ items: updatedItems })
+        } else {
+          // Add new item
+          const newItem: CartItem = {
+            ...cartItem,
+            totalPrice: cartItem.price * cartItem.quantity
+          }
+          set({ items: [...items, newItem] })
+        }
+      }
+    })
+  )
+)
